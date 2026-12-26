@@ -1,0 +1,16 @@
+# Deliberately allow only public source files and the synthetic example.
+*
+!/.gitignore
+!/README.md
+!/MODEL.md
+!/AI.md
+!/icesim/
+!/icesim/__init__.py
+!/icesim/__main__.py
+!/icesim/engine.py
+!/icesim/config.py
+!/icesim/report.py
+!/tests/
+!/tests/test_icesim.py
+!/examples/
+!/examples/demo.json
