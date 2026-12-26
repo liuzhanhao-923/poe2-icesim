@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "source": "synthetic",
+  "profile": {
+    "pool": 1200,
+    "regen": 125,
+    "rate": 2,
+    "hp": 1500,
+    "maxhp": 1500,
+    "hpRegen": 15,
+    "es": 5000,
+    "charge": 950,
+    "delay": 3,
+    "ward": 600,
+    "chi": false,
+    "wardgem": true,
+    "cvgem": false,
+    "zgem": false,
+    "share": 0,
+    "manaEff": 1,
+    "rem": true,
+    "remLv": 20,
+    "remQ": 0,
+    "remRes": false,
+    "remPot": false,
+    "manyRem": true,
+    "atm": true,
+    "refraction": true,
+    "repeat": true,
+    "manySiphon": true,
+    "siphonQ": 0,
+    "bonusRem": false,
+    "storm": true,
+    "double": true,
+    "tri": false,
+    "con": false,
+    "exec": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "invoke": false,
+    "coc": false,
+    "hasCascadeV": false,
+    "skill": {
+      "N": {
+        "h": 10000,
+        "parts": [
+          0.2,
+          0.75,
+          0.05
+        ],
+        "fr": 10,
+        "shock": 50,
+        "ignite": 50,
+        "crit": 20,
+        "cost": 75
+      },
+      "NI": {
+        "h": 30000,
+        "parts": [
+          0.2,
+          0.75,
+          0.05
+        ],
+        "fr": 30,
+        "shock": 80,
+        "ignite": 80,
+        "crit": 20,
+        "cost": 75
+      },
+      "W": {
+        "h": 9000,
+        "parts": [
+          0.2,
+          0.75,
+          0.05
+        ],
+        "fr": 9,
+        "shock": 40,
+        "ignite": 45,
+        "crit": 20,
+        "cost": 100
+      },
+      "WI": {
+        "h": 5000,
+        "parts": [
+          0.9,
+          0.1,
+          0
+        ],
+        "fr": 0,
+        "shock": 50,
+        "ignite": 10,
+        "crit": 20,
+        "cost": 0
+      },
+      "C": {
+        "h": 35000,
+        "parts": [
+          0.2,
+          0.75,
+          0.05
+        ],
+        "fr": 35,
+        "shock": 80,
+        "ignite": 80,
+        "crit": 20,
+        "cost": 150,
+        "eg": 40,
+        "energy": 300,
+        "ref": 0
+      },
+      "D": {
+        "h": 50000,
+        "parts": [
+          0.25,
+          0.6,
+          0.15
+        ],
+        "fr": 0,
+        "shock": 0,
+        "ignite": 0,
+        "crit": 20,
+        "cost": 0
+      },
+      "B": {
+        "h": 5000,
+        "parts": [
+          0.1,
+          0.2,
+          0.7
+        ],
+        "fr": 1,
+        "shock": 25,
+        "ignite": 70,
+        "crit": 20,
+        "cost": 50
+      }
+    }
+  },
+  "scenarios": {
+    "on": {
+      "mode": "boss",
+      "params": {
+        "T": 30,
+        "glove": true
+      }
+    },
+    "off": {
+      "mode": "boss",
+      "params": {
+        "T": 30,
+        "glove": false
+      }
+    },
+    "ball": {
+      "mode": "boss",
+      "params": {
+        "T": 30,
+        "glove": false,
+        "orb": 6,
+        "orbSec": 0.5,
+        "orbCost": 100,
+        "ballGap": 5
+      }
+    },
+    "hard_on": {
+      "mode": "boss",
+      "params": {
+        "T": 30,
+        "limit": 1000000,
+        "glove": true
+      }
+    },
+    "hard_off": {
+      "mode": "boss",
+      "params": {
+        "T": 30,
+        "limit": 1000000,
+        "glove": false
+      }
+    },
+    "no_echo": {
+      "mode": "survival",
+      "params": {
+        "hit": 800,
+        "gap": 1.5,
+        "count": 14,
+        "kill": 2,
+        "imm": 2,
+        "repeat": false
+      }
+    },
+    "echo": {
+      "mode": "survival",
+      "params": {
+        "hit": 800,
+        "gap": 1.5,
+        "count": 14,
+        "kill": 2,
+        "imm": 2,
+        "repeat": true
+      }
+    },
+    "recharge": {
+      "mode": "survival",
+      "profile": {
+        "cvgem": true
+      },
+      "params": {
+        "hit": 800,
+        "gap": 1.5,
+        "count": 14,
+        "kill": 2,
+        "imm": 2,
+        "repeat": true
+      }
+    }
+  }
+}
