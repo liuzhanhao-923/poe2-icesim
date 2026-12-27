@@ -1,4 +1,4 @@
-# Deliberately allow only public source files and the synthetic example.
+# Deliberately allow only public source files and reviewed examples.
 *
 !/.gitignore
 !/README.md
@@ -14,3 +14,18 @@
 !/tests/test_icesim.py
 !/examples/
 !/examples/demo.json
+
+!/guide/
+!/guide/extras/
+!/guide/oil28public/
+!/guide/baseline.md
+!/guide/defense.csv
+!/guide/IceNova-1.0.zip
+!/guide/README.md
+!/guide/extras/compare.py
+!/guide/extras/comparison.csv
+!/guide/extras/README.md
+!/guide/extras/snapshots.json
+!/guide/oil28public/changes.json
+!/guide/oil28public/README.md
+!/guide/oil28public/run.py

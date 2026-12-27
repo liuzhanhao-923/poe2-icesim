@@ -1,0 +1,221 @@
+{
+  "hDel_one": {
+    "dps": 510.864666524
+  },
+  "hS_one": {
+    "dps": 188.349414237
+  },
+  "hDel_two": {
+    "dps": 510.864666524
+  },
+  "hS_two": {
+    "dps": 222.880790148
+  },
+  "hDel_mixed": {
+    "dps": 510.864666524
+  },
+  "hS_mixed": {
+    "dps": 205.535576736
+  },
+  "hDel_half": {
+    "dps": 638.881535901
+  },
+  "hS_half": {
+    "dps": 212.823713429
+  },
+  "fire_off": {
+    "dps": 172.22571760159144,
+    "casts": 17.968,
+    "ball": 0.0,
+    "comet": 86.2729042197186
+  },
+  "fire_1": {
+    "dps": 299.01739619542246,
+    "casts": 49.314,
+    "ball": 5.585695610532438,
+    "comet": 196.07978276810726
+  },
+  "fire_0": {
+    "dps": 185.23798821044824,
+    "casts": 22.79,
+    "ball": 5.3753997327319984,
+    "comet": 93.51887819650516
+  },
+  "fire_0.5": {
+    "dps": 242.82455278199276,
+    "casts": 35.03,
+    "ball": 5.519588296703455,
+    "comet": 143.46840439392986
+  },
+  "sqOptHighNearFourDual": {
+    "dps": 1498.17,
+    "es": 8764.0,
+    "regen": 49.1
+  },
+  "sqOptHighNearFourMax": {
+    "dps": 1540.91,
+    "es": 8764.0,
+    "regen": 49.1
+  },
+  "sqOptHighNearFourPrism": {
+    "dps": 1355.79,
+    "es": 8764.0,
+    "regen": 49.1
+  },
+  "sqOptHighNearFourRare": {
+    "dps": 1281.48,
+    "es": 9104.0,
+    "regen": 49.1
+  },
+  "sqOptHighNearTriDual": {
+    "dps": 1425.09,
+    "es": 8855.0,
+    "regen": 57.5
+  },
+  "sqOptHighNearTriMax": {
+    "dps": 1454.3,
+    "es": 8855.0,
+    "regen": 57.5
+  },
+  "sqOptHighNearTriPrism": {
+    "dps": 1354.06,
+    "es": 8855.0,
+    "regen": 57.5
+  },
+  "sqOptHighNearTriRare": {
+    "dps": 1279.93,
+    "es": 9195.0,
+    "regen": 57.5
+  },
+  "sqOptNearD": {
+    "dps": 1351.29,
+    "es": 8850.0,
+    "regen": 56.8
+  },
+  "sqOptNearMax": {
+    "dps": 1383.37,
+    "es": 8850.0,
+    "regen": 56.8
+  },
+  "sqOptNearP": {
+    "dps": 1289.31,
+    "es": 8850.0,
+    "regen": 56.8
+  },
+  "sqOptNearR": {
+    "dps": 1214.06,
+    "es": 9190.0,
+    "regen": 56.8
+  },
+  "sqOptNearOldThreePD": {
+    "dps": 1426.32,
+    "es": 8850.0,
+    "regen": 56.8
+  },
+  "sqOptNearOldThreePP": {
+    "dps": 1354.96,
+    "es": 8850.0,
+    "regen": 56.8
+  },
+  "sqOptNearOldThreePR": {
+    "dps": 1281.02,
+    "es": 9190.0,
+    "regen": 56.8
+  },
+  "rhc_v": {
+    "dps": 836.95,
+    "es": 9677.0
+  },
+  "am27Tri_v": {
+    "dps": 981.15,
+    "es": 8683.0
+  },
+  "rhc_roll": {
+    "dps": 836.95,
+    "es": 9677.0
+  },
+  "am27Tri_roll": {
+    "dps": 964.97,
+    "es": 8683.0
+  },
+  "am27Tri3_v": {
+    "dps": 804.83,
+    "es": 9677.0
+  },
+  "am27Tri_cap": {
+    "dps": 942.24,
+    "es": 8683.0
+  },
+  "sqW4_full5": {
+    "noProc": 392.30277804780997,
+    "firstProc": 567.8987366301,
+    "secondProc": 501.21245642678997,
+    "bothProc": 680.16782904355
+  },
+  "sqW4_full7": {
+    "noProc": 511.99484091902,
+    "firstProc": 767.4874583129899,
+    "secondProc": 668.95477605801,
+    "bothProc": 921.3873921873801
+  },
+  "sqArch4_full5": {
+    "noProc": 79.65227882255,
+    "firstProc": 126.43266413077,
+    "secondProc": 107.44214424945,
+    "bothProc": 155.49236577972
+  },
+  "sqArch4_full7": {
+    "noProc": 106.41887456391,
+    "firstProc": 190.8190474955,
+    "secondProc": 151.59295261015,
+    "bothProc": 237.59464212041
+  },
+  "sqArchGoldF": {
+    "dps": 84.73282706072
+  },
+  "rplainM": {
+    "dps": 622.7330277107001,
+    "es": 9677.0,
+    "delay": 3.85
+  },
+  "pagerQET": {
+    "dps": 662.3464198221,
+    "es": 9190.0,
+    "delay": 5.0
+  },
+  "pagerQT": {
+    "dps": 760.929639242,
+    "es": 9190.0,
+    "delay": 5.0
+  },
+  "xt6": {
+    "es": 8030.0,
+    "phys": 9581.0,
+    "NI": 227087.1,
+    "D": 1050817.1,
+    "stun": 5845,
+    "ailment": 4855,
+    "delay": 5
+  },
+  "xw6": {
+    "es": 8325.0,
+    "phys": 9876.0,
+    "NI": 220862.3,
+    "D": 1024285.1,
+    "stun": 7658,
+    "ailment": 6668,
+    "delay": 4.35
+  },
+  "rg6": {
+    "es": 7860.0,
+    "phys": 9411.0,
+    "NI": 213606.9,
+    "D": 993170.9
+  },
+  "rz6": {
+    "es": 8301.0,
+    "phys": 9852.0,
+    "NI": 213562.4,
+    "D": 993170.9
+  }
+}
