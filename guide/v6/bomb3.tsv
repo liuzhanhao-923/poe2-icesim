@@ -1,0 +1,13 @@
+配置	场景	原宝石等级	新宝石等级	原炸弹耗蓝	新炸弹耗蓝	原秒伤(万)	新秒伤(万)	变化	原复算键	新复算键
+95 黄腰带	普通王	18	3	110	23	627.55	629.06	+0.24%	YK6DefNextVolt/mid	YBomb3/mid
+95 黄腰带	难冻王	18	3	110	23	314.84	315.82	+0.31%	YK6DefNextVolt/hard	YBomb3/hard
+95 黄腰带	站桩	18	3	110	23	817.54	817.96	+0.05%	YK6DefNextVolt/still	YBomb3/still
+95 黄腰带	残片35%	18	3	110	23	345.44	346.05	+0.18%	YK6DefNextVolt/poor	YBomb3/poor
+98 天神之音	普通王	20	3	133	23	1256.65	1258.20	+0.12%	VK6Fix2NextArc/mid	VBomb3/mid
+98 天神之音	难冻王	20	3	133	23	952.28	956.33	+0.43%	VK6Fix2NextArc/hard	VBomb3/hard
+98 天神之音	站桩	20	3	133	23	1601.59	1602.34	+0.05%	VK6Fix2NextArc/still	VBomb3/still
+98 天神之音	残片35%	20	3	133	23	807.41	809.40	+0.25%	VK6Fix2NextArc/poor	VBomb3/poor
+98 天神之音＋妄想症	普通王	20	3	133	23	1145.18	1147.45	+0.20%	MK6DefNextShell/mid	MBomb3/mid
+98 天神之音＋妄想症	难冻王	20	3	133	23	840.13	843.09	+0.35%	MK6DefNextShell/hard	MBomb3/hard
+98 天神之音＋妄想症	站桩	20	3	133	23	1494.89	1495.88	+0.07%	MK6DefNextShell/still	MBomb3/still
+98 天神之音＋妄想症	残片35%	20	3	133	23	729.28	730.20	+0.13%	MK6DefNextShell/poor	MBomb3/poor
