@@ -68,6 +68,9 @@ def evaluate(source, cases, trials, seed, trace=False, compare=None):
             paired[key] = {k: columns[k] for k in columns_used}
         r = {"mode": mode, "metrics": {name: detail(v) for name, v in columns.items()}}
         if mode == "boss":
+            r["discharge_model"] = (
+                "base-first" if "sources" in p["skill"]["D"] else "legacy-final-split"
+            )
             r["kill_time_on_success"] = detail(times) if times else None
             r["target_active"] = bool(params.get("enemy"))
         if trace:
@@ -116,6 +119,8 @@ def display(data):
     for key, r in data["scenarios"].items():
         m = {k: v["mean"] for k, v in r["metrics"].items()}
         if r["mode"] == "boss":
+            if r["discharge_model"] == "legacy-final-split":
+                lines.append("Legacy v1 discharge (final split only). Use v2 for new comparisons.")
             b = r["metrics"]["dps"]
             line = (
                 f"{key:14s} DPS {m['dps']:,.0f}  p10-p90 {b['p10']:,.0f}-{b['p90']:,.0f}"

@@ -8,6 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from icesim import config, report
+from icesim.engine import discharge_parts
 from icesim.__main__ import main
 
 DEMO = Path(__file__).resolve().parents[1] / "examples" / "demo.json"
@@ -41,10 +42,53 @@ class ModelTest(unittest.TestCase):
 
     def test_known_trace(self):
         row, events = self.sample("on")
-        self.assertAlmostEqual(row["dps"], 82163.40333333, places=4)
+        self.assertAlmostEqual(row["dps"], 78723.35815170, places=4)
         self.assertEqual((row["coa"], row["disch"], row["triple"]), (5, 13, 3))
         self.assertEqual(len(events), 116)
         self.assertEqual(self.sample("echo")[0]["held"], 10)
+
+    def test_original_trace_still_replays(self):
+        self.d["version"] = 1
+        del self.d["profile"]["skill"]["D"]["sources"]
+        self.cases = config.resolve(self.d)
+        self.assertAlmostEqual(self.sample("on")[0]["dps"], 82163.40333333, places=4)
+        report_data = report.evaluate("synthetic", self.cases, 1, 42)
+        self.assertEqual(report_data["scenarios"]["on"]["discharge_model"], "legacy-final-split")
+        self.assertIn("Legacy v1 discharge", report.display(report_data))
+
+    def test_discharge_consumed_bases_and_final_gate(self):
+        # 20 L, 50 C, 20 F. 100% F->C. Parallel Gain L/C/F = 10/10/20%.
+        hit = self.d["profile"]["skill"]["D"]
+        hit["parts"] = [29 / 126, 79 / 126, 18 / 126]
+        for shock, ice, ignite, expected in (
+            (0, 0, 0, [0, 0, 0]),
+            (0, 0, 1, [0, 0, 4]),
+            (1, 0, 1, [24, 0, 8]),
+            (0, 3, 1, [0, 187, 34]),
+            (1, 1, 1, [29, 79, 18]),
+            (1, 3, 1, [39, 189, 38]),
+            (2, 4, 1, [44, 244, 48]),
+            (1, 3, 0, [37, 167, 0]),
+        ):
+            with self.subTest(shock=shock, ice=ice, ignite=ignite):
+                actual = discharge_parts(hit, shock, ice, ignite)
+                for got, wanted in zip(actual, expected, strict=True):
+                    self.assertAlmostEqual(126 * got, wanted)
+
+    def test_no_fire_gain_no_fire_output(self):
+        hit = {"parts": [0, 1, 0], "sources": [[0, 0, 0], [0, 5, 0], [0, 2, 0]]}
+        self.assertEqual(discharge_parts(hit, False, 0), [0, 0, 0])
+
+    def test_discharge_source_validation(self):
+        for bad in [None, [1], [[0, 0, 0]] * 3, [[-1, 2, 3]] * 3, [[1, 2]] * 3]:
+            d = copy.deepcopy(self.d)
+            d["profile"]["skill"]["D"]["sources"] = bad
+            with self.subTest(matrix=bad), self.assertRaises(ValueError):
+                config.resolve(d)
+        self.d["profile"]["offSkill"] = copy.deepcopy(self.d["profile"]["skill"])
+        del self.d["profile"]["offSkill"]["D"]["sources"]
+        with self.assertRaisesRegex(ValueError, "offSkill.D missing sources"):
+            config.resolve(self.d)
 
     def test_damage_parts(self):
         for name in ("on", "off", "ball"):

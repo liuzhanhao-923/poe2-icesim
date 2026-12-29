@@ -1,6 +1,7 @@
 """V6 Solved Exile snapshot replay. Python 3.12+. No network."""
 import math,heapq,random,json,statistics as st,sys,gzip,argparse
 from pathlib import Path
+from discharge import prepare, discharge
 D={}
 def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,storm='on',resources=False,inv=1.5,press=.12,siphon=True,exposure=1,flask=400,flasks=4,remnant=None,pick=.75,shock=1,force=None,invfactor=1,refund=.25,ecap=600,threshold=240,carry=3,eff=None,echo=0,enemy=0,low=False,attack=0,extraRegen=0,ignite=.45,tms=1,manualcost=1,delay=0,tri_gain=14,tri_pre=0,locktime=1,wind=.0,liv=.0,trace=None,frozenBonus=None,frozenDur=4.8,remPower=1,triggerCost=1,refire=0,roll=0,action=.2,freezeLoss=0,drainMult=1,preload=1,regenFactor=1,speedFactor=1,extraI=0,initialMana=1,pressureGap=3,igenergy=1,after=None,until=8,repeatAt=0,glove=True,refresh=0,orb=-1,orbSec=.53,orbCost=128,ballGap=5,fireCost=1,window=None,cover=0,period=2.5,phase=-1,prob=0,swapoff=None,wallgap=2.85,disgap=1.023,baseDrain=0,moreTime=0,
         powerUnits=20, revised=True, manaPick=None, bite=None, biteSecs=9, wallFrac=1, specificWall=0, strictZen=True, rtSecs=0, conSec=12, conGain=.72, norepeatMana=False, siphonPower=True, zap=0, hitChance=1.0, noBreak=0, wallKeep=1.0, cometP=None, moreFreeze=1, noGlobalShock=False, zenTiming='before', gainFire=.0):
@@ -297,8 +298,8 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
   elif k=='e':
    queued=False
    if t>=burn:continue
-   f=frozen>t;dis+=1;ice+=int(f);z=data('D');parts=z['parts']
-   elem(z,3,[parts[0]*bool(shocks),parts[1]*mode*f,parts[2]])
+   f=frozen>t;dis+=1;ice+=int(f);z=data('D')
+   elem(z,3,discharge(z,bool(shocks),mode if f else 0))
    recent[0]=t
    if shocks:shocks.pop(0);shocklock=t+locktime
    if f:frozen=t;limit*=1+freezeLoss
@@ -326,6 +327,7 @@ def estimate(job):
  return dict(key=k,scene=mode,iterations=n,**{x:round(y,6)for x,y in m.items()})
 
 cases,panels=json.loads(gzip.decompress(Path(__file__).with_name('inputs.json.gz').read_bytes()))
+prepare(panels)
 def replay(task):
  name,n=task
  b,opt,count,ref,keys=cases[name]

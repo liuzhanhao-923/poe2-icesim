@@ -8,6 +8,27 @@ import heapq
 import random
 
 
+def discharge_parts(hit, shocked, cold_copies, ignited=True):
+    """Final L/C/F weights relative to one all-ailment hit.
+
+    sources[i][j] is the contribution of source i to output j after
+    parallel conversion and Gain. Reweight the inputs before gating outputs.
+    Never multiply converted fire or lightning Gain to cold by cold_copies.
+    """
+    parts = hit["parts"]
+    if "sources" not in hit:  # Historical v1 inputs only.
+        return [parts[0] * bool(shocked), parts[1] * cold_copies, parts[2] * bool(ignited)]
+    copies = (bool(shocked), cold_copies, bool(ignited))
+    out = []
+    for enabled, weight, column in zip(copies, parts, zip(*hit["sources"])):
+        if not enabled or not weight:
+            out.append(0.0)
+        else:
+            amount = sum(n * x for n, x in zip(copies, column))
+            out.append(weight * (amount / sum(column)))
+    return out
+
+
 def offensive(
     b,
     seed,
@@ -552,8 +573,7 @@ def offensive(
             dis += 1
             ice += int(f)
             z = data("D")
-            parts = z["parts"]
-            elem(z, 3, [parts[0] * bool(shocks), parts[1] * mode * f, parts[2]])
+            elem(z, 3, discharge_parts(z, shocks, mode * f))
             if shocks:
                 shocks.pop(0)
                 shocklock = t + locktime

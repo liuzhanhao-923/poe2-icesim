@@ -170,7 +170,7 @@ def vector(x, n, rule, path):
         check(v, rule, f"{path}[{i}]")
 
 
-def check_skills(x, p, where):
+def check_skills(x, p, where, version):
     needed = SKILL_KEYS | ({"V"} if p["invoke"] or p["coc"] else set())
     fields(x, needed, set(), where)
     for k, v in x.items():
@@ -180,18 +180,30 @@ def check_skills(x, p, where):
         if k == "V":
             spec.update({"ecap": (1, 1e6), "ec": VALUE})
         path = f"{where}.{k}"
-        fields(v, set(spec) | {"parts"}, set(), path)
+        required = set(spec) | {"parts"}
+        if k == "D" and version == 2:
+            required.add("sources")
+        fields(v, required, set(), path)
         items(v, spec, path)
         vector(v["parts"], 3, UNIT, path + ".parts")
         if not math.isclose(sum(v["parts"]), 1, abs_tol=1e-5):
             raise ValueError(
                 path + ".parts must sum to 1 in lightning, cold, fire order"
             )
+        if "sources" in v:
+            rows = v["sources"]
+            if type(rows) is not list or len(rows) != 3:
+                raise ValueError(path + ".sources needs 3 input rows")
+            for i, row in enumerate(rows):
+                vector(row, 3, VALUE, f"{path}.sources[{i}]")
+            for j, column in enumerate(zip(*rows)):
+                if v["parts"][j] and not sum(column):
+                    raise ValueError(f"{path}.sources lacks weights for output {j}")
         if k == "V" and not v["energy"] <= v["ecap"] <= 10 * v["energy"]:
             raise ValueError("V.ecap must hold 1 to 10 casts")
 
 
-def check_profile(p):
+def check_profile(p, version):
     fields(p, set(FIELDS) | {"skill", "exec"}, {"fmul", "offSkill"}, "profile")
     items(p, FIELDS, "profile")
     vector(p["exec"], 4, BOOL, "profile.exec")
@@ -207,9 +219,9 @@ def check_profile(p):
         raise ValueError("choose invoke or coc")
     if p["con"] and p["tri"]:
         raise ValueError("choose con or tri in this model")
-    check_skills(p["skill"], p, "skill")
+    check_skills(p["skill"], p, "skill", version)
     if "offSkill" in p:
-        check_skills(p["offSkill"], p, "offSkill")
+        check_skills(p["offSkill"], p, "offSkill", version)
     if "fmul" in p:
         fields(p["fmul"], set(), {"NI", "W", "C", "D", "B"}, "fmul")
         for val in p["fmul"].values():
@@ -219,11 +231,11 @@ def check_profile(p):
 def resolve(data):
     """Compile every named scenario. Profile overrides replace a whole top-level field."""
     fields(data, {"profile", "scenarios", "version", "source"}, set(), "config")
-    if type(data["version"]) is not int or data["version"] != 1:
-        raise ValueError("version must be 1")
+    if type(data["version"]) is not int or data["version"] not in (1, 2):
+        raise ValueError("version must be 1 (legacy) or 2")
     if data["source"] not in ("synthetic", "custom"):
         raise ValueError("source must be synthetic or custom")
-    check_profile(data["profile"])
+    check_profile(data["profile"], data["version"])
     cases = obj(data["scenarios"], "scenarios")
     if not 1 <= len(cases) <= 64:
         raise ValueError("expected 1 to 64 scenarios")
@@ -233,7 +245,7 @@ def resolve(data):
             raise ValueError("invalid scenario label")
         fields(case, {"mode", "params"}, {"profile"}, "scenario")
         p = {**data["profile"], **obj(case.get("profile", {}), "override")}
-        check_profile(p)
+        check_profile(p, data["version"])
         mode = case["mode"]
         a = obj(case["params"], "params").copy()
         if mode == "boss":
