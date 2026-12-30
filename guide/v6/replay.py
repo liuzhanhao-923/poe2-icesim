@@ -1,7 +1,8 @@
 """V6 Solved Exile snapshot replay. Python 3.12+. No network."""
 import math,heapq,random,json,statistics as st,sys,gzip,argparse
 from pathlib import Path
-from discharge import prepare, discharge
+from discharge import discharge, remaining_shocks
+import csv
 D={}
 def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,storm='on',resources=False,inv=1.5,press=.12,siphon=True,exposure=1,flask=400,flasks=4,remnant=None,pick=.75,shock=1,force=None,invfactor=1,refund=.25,ecap=600,threshold=240,carry=3,eff=None,echo=0,enemy=0,low=False,attack=0,extraRegen=0,ignite=.45,tms=1,manualcost=1,delay=0,tri_gain=14,tri_pre=0,locktime=1,wind=.0,liv=.0,trace=None,frozenBonus=None,frozenDur=4.8,remPower=1,triggerCost=1,refire=0,roll=0,action=.2,freezeLoss=0,drainMult=1,preload=1,regenFactor=1,speedFactor=1,extraI=0,initialMana=1,pressureGap=3,igenergy=1,after=None,until=8,repeatAt=0,glove=True,refresh=0,orb=-1,orbSec=.53,orbCost=128,ballGap=5,fireCost=1,window=None,cover=0,period=2.5,phase=-1,prob=0,swapoff=None,wallgap=2.85,disgap=1.023,baseDrain=0,moreTime=0,
         powerUnits=20, revised=True, manaPick=None, bite=None, biteSecs=9, wallFrac=1, specificWall=0, strictZen=True, rtSecs=0, conSec=12, conGain=.72, norepeatMana=False, siphonPower=True, zap=0, hitChance=1.0, noBreak=0, wallKeep=1.0, cometP=None, moreFreeze=1, noGlobalShock=False, zenTiming='before', gainFire=.0):
@@ -141,7 +142,7 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
    extra=((1+conGain) if choice==1 else 1)/1.24
   fk=['NI','W','C','D','C','B'][idx]
   fb=1+frozenBonus if frozenBonus is not None else v.get('fmul',{}).get(fk,1.187)
-  mult=(1+len(shocks)*(.15 if v['double'] else .20)*(1+mag))*(fb if frozen>t else 1)*exposure
+  mult=(1+remaining_shocks(len(shocks),idx==3)*(.15 if v['double'] else .20)*(1+mag))*(fb if frozen>t else 1)*exposure
   if idx<4 and zen[idx]:
    zn+=1
    zenOn=(mp>.90*M) if idx==3 or zenTiming=='hit' else zactive[idx]
@@ -327,7 +328,10 @@ def estimate(job):
  return dict(key=k,scene=mode,iterations=n,**{x:round(y,6)for x,y in m.items()})
 
 cases,panels=json.loads(gzip.decompress(Path(__file__).with_name('inputs.json.gz').read_bytes()))
-prepare(panels)
+with Path(__file__).with_name('changes.tsv').open(encoding='utf8') as fp:
+ refs={row['场景']:float(row['新秒伤']) for row in csv.DictReader(fp,delimiter='\t')}
+if refs.keys()!=cases.keys():raise ValueError('Missing reference case')
+for key in cases:cases[key][3]=refs[key]
 def replay(task):
  name,n=task
  b,opt,count,ref,keys=cases[name]

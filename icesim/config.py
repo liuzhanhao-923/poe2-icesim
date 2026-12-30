@@ -183,7 +183,7 @@ def check_skills(x, p, where, version):
         required = set(spec) | {"parts"}
         if k == "D" and version == 2:
             required.add("sources")
-        fields(v, required, set(), path)
+        fields(v, required, {"sources"} if k == "D" and version == 3 else set(), path)
         items(v, spec, path)
         vector(v["parts"], 3, UNIT, path + ".parts")
         if not math.isclose(sum(v["parts"]), 1, abs_tol=1e-5):
@@ -231,8 +231,8 @@ def check_profile(p, version):
 def resolve(data):
     """Compile every named scenario. Profile overrides replace a whole top-level field."""
     fields(data, {"profile", "scenarios", "version", "source"}, set(), "config")
-    if type(data["version"]) is not int or data["version"] not in (1, 2):
-        raise ValueError("version must be 1 (legacy) or 2")
+    if type(data["version"]) is not int or data["version"] not in (1, 2, 3):
+        raise ValueError("version must be 1, 2 or 3")
     if data["source"] not in ("synthetic", "custom"):
         raise ValueError("source must be synthetic or custom")
     check_profile(data["profile"], data["version"])
@@ -278,6 +278,8 @@ def resolve(data):
                 raise ValueError("use integer post-mitigation hits")
         else:
             raise ValueError("mode must be boss or survival")
+        if mode == "boss" and data["version"] == 3:
+            p["_full_discharge"] = True
         out[key] = (mode, p, a)
     return out
 

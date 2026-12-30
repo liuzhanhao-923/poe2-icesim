@@ -1,19 +1,21 @@
 """Regression tests for the guide's recorded Blueflame mix. No network."""
 import unittest
 from replay import cases, panels
-from discharge import raw, discharge
+from discharge import remaining_shocks, discharge
 
 
 class DischargeTests(unittest.TestCase):
-    def test_sources_first(self):
-        # 100% fire conversion, 46% gained as fire, 6% of cold gained as lightning
-        row = (20, 50, 100, 6, 0, 0, 46)
-        self.assertEqual(raw(row, False, 0), (0, 0, 46))
-        self.assertEqual(raw(row, True, 0), (20, 0, 55.2))
-        self.assertEqual(raw(row, True, 3), (29, 250, 124.2))
-        self.assertEqual(raw(row, True, 4), (32, 300, 147.2))
-        self.assertEqual(raw(row, False, 4, False), (0, 200, 0))
-        self.assertEqual(raw(row[:-1] + (0,), False, 0), (0, 0, 0))
+    def test_outputs(self):
+        z = {"parts": [23, 150, 78.2]}
+        self.assertEqual(discharge(z, False, 0), (0, 0, 78.2))
+        self.assertEqual(discharge(z, True, 0), (23, 0, 78.2))
+        self.assertEqual(discharge(z, False, 3), (0, 450, 3*78.2))
+        self.assertEqual(discharge(z, True, 4), (92, 600, 4*78.2))
+
+    def test_taken(self):
+        for count in range(3):
+            self.assertEqual(remaining_shocks(count, False), count)
+            self.assertEqual(remaining_shocks(count, True), max(0, count-1))
 
     def test_every_snapshot(self):
         self.assertEqual(len(cases), 211)

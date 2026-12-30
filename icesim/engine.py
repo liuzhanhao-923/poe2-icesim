@@ -8,14 +8,17 @@ import heapq
 import random
 
 
-def discharge_parts(hit, shocked, cold_copies, ignited=True):
+def discharge_parts(hit, shocked, cold_copies, ignited=True, *, full=False):
     """Final L/C/F weights relative to one all-ailment hit.
 
     sources[i][j] is the contribution of source i to output j after
     parallel conversion and Gain. Reweight the inputs before gating outputs.
-    Never multiply converted fire or lightning Gain to cold by cold_copies.
+    Version 3 uses the entire post-conversion hit for each copy.
     """
     parts = hit["parts"]
+    if full:
+        n = max(1, cold_copies)
+        return [parts[0]*n*bool(shocked), parts[1]*cold_copies, parts[2]*n*bool(ignited)]
     if "sources" not in hit:  # Historical v1 inputs only.
         return [parts[0] * bool(shocked), parts[1] * cold_copies, parts[2] * bool(ignited)]
     copies = (bool(shocked), cold_copies, bool(ignited))
@@ -285,7 +288,7 @@ def offensive(
             else v.get("fmul", {}).get(fk, 1.187)
         )
         mult = (
-            (1 + len(shocks) * (0.15 if v["double"] else 0.20) * (1 + mag))
+            (1 + max(0, len(shocks) - int(idx == 3 and v.get("_full_discharge", False))) * (0.15 if v["double"] else 0.20) * (1 + mag))
             * (fb if frozen > t else 1)
             * exposure
         )
@@ -573,7 +576,7 @@ def offensive(
             dis += 1
             ice += int(f)
             z = data("D")
-            elem(z, 3, discharge_parts(z, shocks, mode * f))
+            elem(z, 3, discharge_parts(z, shocks, mode * f, full=v.get("_full_discharge", False)))
             if shocks:
                 shocks.pop(0)
                 shocklock = t + locktime

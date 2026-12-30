@@ -23,6 +23,16 @@ class ModelTest(unittest.TestCase):
         mode, p, options = self.cases[key]
         return report.sample(mode, p, {**options, **params}, seed, True)
 
+    def test_full_discharge(self):
+        hit = {"parts": [10, 50, 20]}
+        self.assertEqual(discharge_parts(hit, False, 3, full=True), [0, 150, 60])
+        self.assertEqual(discharge_parts(hit, True, 0, full=True), [10, 0, 20])
+        old = self.sample("on")[0]["dps"]
+        self.d["version"] = 3
+        self.cases = config.resolve(self.d)
+        self.assertNotEqual(self.sample("on")[0]["dps"], old)
+        self.assertNotIn("_full_discharge", self.d["profile"])
+
     def test_example(self):
         self.assertEqual(self.d["source"], "synthetic")
         self.assertEqual(len(self.cases), 8)

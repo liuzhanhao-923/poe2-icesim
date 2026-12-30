@@ -1,6 +1,9 @@
 # 给 AI 助手的使用说明
 
-自建解放配置用 `version: 2`。先核对 `skill.D.sources` 及断风暴时的 `offSkill.D.sources`，按 [MODEL.md](MODEL.md) 逐系检查每一份基础如何参与转化和 Gain。只知道三异常面板合计时，不要套用示例权重或倒推为唯一结果。旧输入 `legacy-final-split` 仅供复现原表，不能与 `base-first` 直接算升级差价。
+**攻略采用 version 3 的试算假设。** 把示例顶层 version 改为 3 即可。D.parts 应为转化和 Gain 后、三异常各一份的电冰火占比。此版本忽略可选的 sources，按冻结份数乘整个面板，再按消耗的异常保留对应输出。无冻结只取一份且关闭冰伤。解放承伤倍率按少一层感电结算。仅模拟蓝焰单解放。版本 1 和 2 的说明及示例沿用历史规则。
+
+
+仅复现上一版解放时用 `version: 2`。先核对 `skill.D.sources` 及断风暴时的 `offSkill.D.sources`，按 [MODEL.md](MODEL.md) 逐系检查每一份基础如何参与转化和 Gain。只知道三异常面板合计时，不要套用示例权重或倒推为唯一结果。旧输入 `legacy-final-split` 仅供复现原表，不能与 `base-first` 直接算升级差价。
 
 用户要验算攻略时先读 guide/README.md，按各表对应的脚本和基准运行。不要用根目录 demo 代替攻略，也不要把留存面板说成重新计算的装备。
 
