@@ -8,7 +8,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from icesim import config, report
-from icesim.engine import discharge_parts
+from icesim.engine import discharge_parts, discharge_hits
 from icesim.__main__ import main
 
 DEMO = Path(__file__).resolve().parents[1] / "examples" / "demo.json"
@@ -32,6 +32,47 @@ class ModelTest(unittest.TestCase):
         self.cases = config.resolve(self.d)
         self.assertNotEqual(self.sample("on")[0]["dps"], old)
         self.assertNotIn("_full_discharge", self.d["profile"])
+
+    def test_per_hit_discharge(self):
+        panel = {"parts": [20, 60, 0]}
+        hits = list(discharge_hits(panel, True, 3))
+        self.assertEqual(hits, [([20, 60, 0], 2), ([0, 60, 0], 1), ([0, 60, 0], 0)])
+        self.assertEqual(sum(sum(parts) for parts, _ in hits), 200)
+        self.assertEqual(list(discharge_hits(panel, True, 0)), [([20, 0, 0], 0)])
+        self.assertEqual(list(discharge_hits(panel, False, 1)), [([0, 60, 0], 0)])
+        for uses in (0, 1, 3, 4):
+            hit = {"parts": [37, 60, 5]}
+            self.assertEqual(sum(sum(p) for p, _ in discharge_hits(hit, True, uses)), 42 + 60 * uses)
+        self.d["version"] = 4
+        self.cases = config.resolve(self.d)
+        self.assertTrue(self.cases["on"][1]["_per_hit_discharge"])
+        self.assertNotIn("_per_hit_discharge", self.d["profile"])
+        metrics, log = self.sample("on", mode=3)
+        hits = [e for e in log if e[1] == 3]
+        self.assertGreater(metrics["triple"], 0)
+        self.assertEqual(len(hits), metrics["disch"] + 2 * metrics["triple"])
+        self.assertEqual(sum(e[-1] for e in hits), 2 * metrics["triple"])
+        self.assertTrue(all(e[-2] <= 1 for e in hits))
+        result = report.evaluate("synthetic", self.cases, 1, 42)
+        self.assertEqual(result["scenarios"]["on"]["discharge_model"], "per-hit")
+
+    def test_v4_storm_panel_and_last_freeze(self):
+        self.d["version"] = 4
+        profile = self.d["profile"]
+        profile["offSkill"] = copy.deepcopy(profile["skill"])
+        # Only the Lightning contribution changes. Keep Cold and Fire constant.
+        profile["skill"]["D"].update(h=62500, parts=[0.4, 0.48, 0.12])
+        self.cases = config.resolve(self.d)
+        _, on = self.sample("on", frozenBonus=0)
+        _, off = self.sample("on", storm="off", frozenBonus=0)
+        _, boosted = self.sample("on", frozenBonus=1)
+        def hits(log):
+            return [e for e in log if e[1] == 3]
+        self.assertTrue(any(x[2] > y[2] for x, y in zip(hits(on), hits(off), strict=True)))
+        for i, (x, y, z) in enumerate(zip(hits(on), hits(off), hits(boosted), strict=True)):
+            if i and x[0] == hits(on)[i-1][0]:
+                self.assertEqual(x[2], y[2])
+            self.assertAlmostEqual(z[2], x[2] * (1 + x[-1]), delta=1)
 
     def test_example(self):
         self.assertEqual(self.d["source"], "synthetic")

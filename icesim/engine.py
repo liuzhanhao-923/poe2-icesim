@@ -32,6 +32,14 @@ def discharge_parts(hit, shocked, cold_copies, ignited=True, *, full=False):
     return out
 
 
+def discharge_hits(hit, shocked, freeze_uses):
+    """Yield post-conversion weights and remaining Freeze uses in spend order."""
+    lightning, cold, fire = hit["parts"]
+    yield [lightning if shocked else 0, cold if freeze_uses else 0, fire], max(0, freeze_uses - 1)
+    for remaining in range(freeze_uses - 2, -1, -1):
+        yield [0, cold, 0], remaining
+
+
 def offensive(
     b,
     seed,
@@ -269,7 +277,7 @@ def offensive(
     icd = 0
     exechits = 0
 
-    def elem(z, idx, parts, fac=1):
+    def elem(z, idx, parts, fac=1, *, frozen_hit=None):
         nonlocal sumtri, weighted, finish, exechits
         extra = 1
         if v["con"]:
@@ -287,9 +295,12 @@ def offensive(
             if frozenBonus is not None
             else v.get("fmul", {}).get(fk, 1.187)
         )
+        on_frozen = frozen > t if frozen_hit is None else frozen_hit
+        consume = idx == 3 and (v.get("_full_discharge") or v.get("_per_hit_discharge", False))
+        remaining = max(0, len(shocks) - int(consume))
         mult = (
-            (1 + max(0, len(shocks) - int(idx == 3 and v.get("_full_discharge", False))) * (0.15 if v["double"] else 0.20) * (1 + mag))
-            * (fb if frozen > t else 1)
+            (1 + remaining * (0.15 if v["double"] else 0.20) * (1 + mag))
+            * (fb if on_frozen else 1)
             * exposure
         )
         if v["tri"]:
@@ -320,8 +331,8 @@ def offensive(
                     a,
                     b,
                     c,
-                    len(shocks),
-                    int(frozen > t),
+                    remaining if frozen_hit is not None else len(shocks),
+                    int(on_frozen),
                 ]
             )
         if not finish and enemy and sum(dmg) >= enemy:
@@ -576,7 +587,11 @@ def offensive(
             dis += 1
             ice += int(f)
             z = data("D")
-            elem(z, 3, discharge_parts(z, shocks, mode * f, full=v.get("_full_discharge", False)))
+            if v.get("_per_hit_discharge"):
+                for parts, remaining in discharge_hits(z, shocks, mode * f):
+                    elem(z, 3, parts, frozen_hit=remaining > 0)
+            else:
+                elem(z, 3, discharge_parts(z, shocks, mode * f, full=v.get("_full_discharge", False)))
             if shocks:
                 shocks.pop(0)
                 shocklock = t + locktime

@@ -69,7 +69,7 @@ def evaluate(source, cases, trials, seed, trace=False, compare=None):
         r = {"mode": mode, "metrics": {name: detail(v) for name, v in columns.items()}}
         if mode == "boss":
             r["discharge_model"] = (
-                "full-panel" if p.get("_full_discharge") else "base-first" if "sources" in p["skill"]["D"] else "legacy-final-split"
+                "per-hit" if p.get("_per_hit_discharge") else "full-panel" if p.get("_full_discharge") else "base-first" if "sources" in p["skill"]["D"] else "legacy-final-split"
             )
             r["kill_time_on_success"] = detail(times) if times else None
             r["target_active"] = bool(params.get("enemy"))
@@ -120,7 +120,7 @@ def display(data):
         m = {k: v["mean"] for k, v in r["metrics"].items()}
         if r["mode"] == "boss":
             if r["discharge_model"] == "legacy-final-split":
-                lines.append("Legacy v1 discharge (final split only). Use v3 for current guide comparisons.")
+                lines.append("Legacy v1 discharge (final split only). Use v4 for current guide comparisons.")
             b = r["metrics"]["dps"]
             line = (
                 f"{key:14s} DPS {m['dps']:,.0f}  p10-p90 {b['p10']:,.0f}-{b['p90']:,.0f}"
