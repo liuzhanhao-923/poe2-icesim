@@ -7,5 +7,4 @@ def remaining_shocks(stacks, is_discharge):
 def discharge(z, shock, copies):
     """Use full converted SE shares, then gate outputs without renormalizing."""
     lightning, cold, fire = z["parts"]
-    n = max(1, copies)
-    return (lightning * n if shock else 0, cold * copies, fire * n)
+    return (lightning if shock else 0, cold * copies, fire)

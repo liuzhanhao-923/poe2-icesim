@@ -131,7 +131,7 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
  cold=frozen=burn=lock=shocklock=ready=power=invpower=finish=0.;shocks=[]
  n=ni=wi=ci=coa=dis=ice=use=buttons=misscoa=missv=stalls=0;vc=0;lastbuff=0;sumtri=0;weighted=0
  hold=0;icd=0;early=0;exechits=0
- def elem(z,idx,parts,fac=1):
+ def elem(z,idx,parts,fac=1,frozen_hit=None):
   nonlocal sumtri,weighted,finish,exechits,zn,zready
   extra=1
   if v['con']:
@@ -142,7 +142,9 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
    extra=((1+conGain) if choice==1 else 1)/1.24
   fk=['NI','W','C','D','C','B'][idx]
   fb=1+frozenBonus if frozenBonus is not None else v.get('fmul',{}).get(fk,1.187)
-  mult=(1+remaining_shocks(len(shocks),idx==3)*(.15 if v['double'] else .20)*(1+mag))*(fb if frozen>t else 1)*exposure
+  on_frozen=frozen>t if frozen_hit is None else frozen_hit
+  left=remaining_shocks(len(shocks),idx==3)
+  mult=(1+left*(.15 if v['double'] else .20)*(1+mag))*(fb if on_frozen else 1)*exposure
   if idx<4 and zen[idx]:
    zn+=1
    zenOn=(mp>.90*M) if idx==3 or zenTiming=='hit' else zactive[idx]
@@ -162,7 +164,7 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
   if up:parts=[p*x for p,x in zip(parts,z['boost'])]
   val=z['h']*sum(parts)*fac*mult
   dmg[idx]+=val
-  if trace is not None:trace.append([round(t,4),idx,round(val),round(mp),round(max(0,atm-t),2),int(power),int(invpower),a,b,c,len(shocks),int(frozen>t)])
+  if trace is not None:trace.append([round(t,4),idx,round(val),round(mp),round(max(0,atm-t),2),int(power),int(invpower),a,b,c,left,int(on_frozen)])
   if not finish and enemy and sum(dmg)>=enemy:finish=t
   return mult*fac*extra*(z['boost'][1] if up else 1)
  def hit(k,idx,manual=True,factor=1):
@@ -300,7 +302,10 @@ def run(b,seed,T=30,limit=340,start=(3,0,0),overlap=.75,move=.18,mag=0,mode=3,st
    queued=False
    if t>=burn:continue
    f=frozen>t;dis+=1;ice+=int(f);z=data('D')
-   elem(z,3,discharge(z,bool(shocks),mode if f else 0))
+   uses=mode if f else 0
+   elem(z,3,discharge(z,bool(shocks),int(f)),frozen_hit=uses>1)
+   for remaining in range(uses-2,-1,-1):
+    elem(z,3,(0,z['parts'][1],0),frozen_hit=remaining>0)
    recent[0]=t
    if shocks:shocks.pop(0);shocklock=t+locktime
    if f:frozen=t;limit*=1+freezeLoss

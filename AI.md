@@ -3,7 +3,7 @@
 **新建蓝焰单解放档使用 version 4**。D.parts 按电、冰、火填写转化和额外获得后的完整单击占比，不预乘冻结次数，忽略可选的 sources。首击按本次消耗的异常保留输出，后续每次仅保留冰。每击先消耗一次冻结，最后一击没有对冻结增伤。解放按剩余感电层数计算承伤。一次触发只记一次 disch，逐击写入 trace。魔力风暴生效和失效分别使用 skill 和 offSkill，输入面板须自行核对风暴的额外电伤，不能在脚本中重复添加。版本 3 保留旧的整份重复模型，版本 1、2 沿用历史规则。
 
 
-仅复现上一版解放时用 `version: 2`。先核对 `skill.D.sources` 及断风暴时的 `offSkill.D.sources`，按 [MODEL.md](MODEL.md) 逐系检查每一份基础如何参与转化和 Gain。只知道三异常面板合计时，不要套用示例权重或倒推为唯一结果。旧输入 `legacy-final-split` 仅供复现原表，不能与 `base-first` 直接算升级差价。
+仅复现旧版按基础伤害分系计算的结果时用 `version: 2`。先核对 `skill.D.sources` 及断风暴时的 `offSkill.D.sources`，按 [MODEL.md](MODEL.md) 逐系检查每一份基础如何参与转化和 Gain。只知道三异常面板合计时，不要套用示例权重或倒推为唯一结果。旧输入 `legacy-final-split` 仅供复现原表，不能与 `base-first` 直接算升级差价。
 
 用户要验算攻略时先读 guide/README.md，按各表对应的脚本和基准运行。不要用根目录 demo 代替攻略，也不要把留存面板说成重新计算的装备。
 
